@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Credit Card Approval Predictor - Tool{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <!-- Input Form Card -->
+        <div class="col-lg-8 mb-4">
+            <div class="card custom-card">
+                <div class="card-header card-header-gradient">
+                    <h5 class="mb-0"><i class="fa-solid fa-wpforms me-2"></i> Applicant Evaluation Form</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('predict') }}" method="POST">
+                        
+                        <!-- Section 1: Personal Details -->
+                        <h5 class="text-primary border-bottom pb-2 mb-3"><i class="fa-solid fa-user me-2"></i> Personal Details</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label for="CODE_GENDER" class="form-label">Gender</label>
+                                <select class="form-select" id="CODE_GENDER" name="CODE_GENDER" required>
+                                    <option value="F" {% if form_data.CODE_GENDER == 'F' %}selected{% endif %}>Female</option>
+                                    <option value="M" {% if form_data.CODE_GENDER == 'M' %}selected{% endif %}>Male</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="Age" class="form-label">Age (Years)</label>
+                                <input type="number" step="1" min="18" max="100" class="form-control" id="Age" name="Age" value="{{ form_data.Age or '30' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="NAME_FAMILY_STATUS" class="form-label">Family Status</label>
+                                <select class="form-select" id="NAME_FAMILY_STATUS" name="NAME_FAMILY_STATUS" required>
+                                    <option value="Married" {% if form_data.NAME_FAMILY_STATUS == 'Married' %}selected{% endif %}>Married</option>
+                                    <option value="Civil marriage" {% if form_data.NAME_FAMILY_STATUS == 'Civil marriage' %}selected{% endif %}>Civil marriage</option>
+                                    <option value="Single / not married" {% if form_data.NAME_FAMILY_STATUS == 'Single / not married' %}selected{% endif %}>Single / not married</option>
+                                    <option value="Separated" {% if form_data.NAME_FAMILY_STATUS == 'Separated' %}selected{% endif %}>Separated</option>
+                                    <option value="Widow" {% if form_data.NAME_FAMILY_STATUS == 'Widow' %}selected{% endif %}>Widow</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="CNT_CHILDREN" class="form-label">Number of Children</label>
+                                <input type="number" min="0" max="20" class="form-control" id="CNT_CHILDREN" name="CNT_CHILDREN" value="{{ form_data.CNT_CHILDREN or '0' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="CNT_FAM_MEMBERS" class="form-label">Family Members Count</label>
+                                <input type="number" min="1" max="25" class="form-control" id="CNT_FAM_MEMBERS" name="CNT_FAM_MEMBERS" value="{{ form_data.CNT_FAM_MEMBERS or '2' }}" required>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Financial & Employment -->
+                        <h5 class="text-primary border-bottom pb-2 mb-3"><i class="fa-solid fa-briefcase me-2"></i> Financial & Employment Status</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="AMT_INCOME_TOTAL" class="form-label">Annual Income ($)</label>
+                                <input type="number" step="500" min="1000" max="10000000" class="form-control" id="AMT_INCOME_TOTAL" name="AMT_INCOME_TOTAL" value="{{ form_data.AMT_INCOME_TOTAL or '150000' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="NAME_INCOME_TYPE" class="form-label">Income Source</label>
+                                <select class="form-select" id="NAME_INCOME_TYPE" name="NAME_INCOME_TYPE" required>
+                                    <option value="Working" {% if form_data.NAME_INCOME_TYPE == 'Working' %}selected{% endif %}>Working</option>
+                                    <option value="Commercial associate" {% if form_data.NAME_INCOME_TYPE == 'Commercial associate' %}selected{% endif %}>Commercial Associate</option>
+                                    <option value="Pensioner" {% if form_data.NAME_INCOME_TYPE == 'Pensioner' %}selected{% endif %}>Pensioner</option>
+                                    <option value="State servant" {% if form_data.NAME_INCOME_TYPE == 'State servant' %}selected{% endif %}>State Servant</option>
+                                    <option value="Student" {% if form_data.NAME_INCOME_TYPE == 'Student' %}selected{% endif %}>Student</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="NAME_EDUCATION_TYPE" class="form-label">Education Level</label>
+                                <select class="form-select" id="NAME_EDUCATION_TYPE" name="NAME_EDUCATION_TYPE" required>
+                                    <option value="Secondary / secondary special" {% if form_data.NAME_EDUCATION_TYPE == 'Secondary / secondary special' %}selected{% endif %}>Secondary / Secondary Special</option>
+                                    <option value="Higher education" {% if form_data.NAME_EDUCATION_TYPE == 'Higher education' %}selected{% endif %}>Higher Education</option>
+                                    <option value="Incomplete higher" {% if form_data.NAME_EDUCATION_TYPE == 'Incomplete higher' %}selected{% endif %}>Incomplete Higher</option>
+                                    <option value="Lower secondary" {% if form_data.NAME_EDUCATION_TYPE == 'Lower secondary' %}selected{% endif %}>Lower Secondary</option>
+                                    <option value="Academic degree" {% if form_data.NAME_EDUCATION_TYPE == 'Academic degree' %}selected{% endif %}>Academic Degree</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="NAME_HOUSING_TYPE" class="form-label">Housing Type</label>
+                                <select class="form-select" id="NAME_HOUSING_TYPE" name="NAME_HOUSING_TYPE" required>
+                                    <option value="House / apartment" {% if form_data.NAME_HOUSING_TYPE == 'House / apartment' %}selected{% endif %}>House / Apartment</option>
+                                    <option value="Rented apartment" {% if form_data.NAME_HOUSING_TYPE == 'Rented apartment' %}selected{% endif %}>Rented Apartment</option>
+                                    <option value="Municipal apartment" {% if form_data.NAME_HOUSING_TYPE == 'Municipal apartment' %}selected{% endif %}>Municipal Apartment</option>
+                                    <option value="With parents" {% if form_data.NAME_HOUSING_TYPE == 'With parents' %}selected{% endif %}>With Parents</option>
+                                    <option value="Co-op apartment" {% if form_data.NAME_HOUSING_TYPE == 'Co-op apartment' %}selected{% endif %}>Co-op Apartment</option>
+                                    <option value="Office apartment" {% if form_data.NAME_HOUSING_TYPE == 'Office apartment' %}selected{% endif %}>Office Apartment</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="Is_Unemployed" class="form-label">Employment Status</label>
+                                <select class="form-select" id="Is_Unemployed" name="Is_Unemployed" required onchange="toggleEmployment(this.value)">
+                                    <option value="0" {% if form_data.Is_Unemployed == '0' %}selected{% endif %}>Employed</option>
+                                    <option value="1" {% if form_data.Is_Unemployed == '1' %}selected{% endif %}>Unemployed / Retired</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4" id="years-employed-div">
+                                <label for="Years_Employed" class="form-label">Years Employed</label>
+                                <input type="number" step="0.1" min="0" max="60" class="form-control" id="Years_Employed" name="Years_Employed" value="{{ form_data.Years_Employed or '5.0' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="OCCUPATION_TYPE" class="form-label">Occupation</label>
+                                <select class="form-select" id="OCCUPATION_TYPE" name="OCCUPATION_TYPE" required>
+                                    <option value="Unknown" {% if form_data.OCCUPATION_TYPE == 'Unknown' %}selected{% endif %}>Unknown / Other</option>
+                                    <option value="Laborers" {% if form_data.OCCUPATION_TYPE == 'Laborers' %}selected{% endif %}>Laborers</option>
+                                    <option value="Core staff" {% if form_data.OCCUPATION_TYPE == 'Core staff' %}selected{% endif %}>Core Staff</option>
+                                    <option value="Sales staff" {% if form_data.OCCUPATION_TYPE == 'Sales staff' %}selected{% endif %}>Sales Staff</option>
+                                    <option value="Managers" {% if form_data.OCCUPATION_TYPE == 'Managers' %}selected{% endif %}>Managers</option>
+                                    <option value="Drivers" {% if form_data.OCCUPATION_TYPE == 'Drivers' %}selected{% endif %}>Drivers</option>
+                                    <option value="High skill tech staff" {% if form_data.OCCUPATION_TYPE == 'High skill tech staff' %}selected{% endif %}>High Skill Tech Staff</option>
+                                    <option value="Accountants" {% if form_data.OCCUPATION_TYPE == 'Accountants' %}selected{% endif %}>Accountants</option>
+                                    <option value="Medicine staff" {% if form_data.OCCUPATION_TYPE == 'Medicine staff' %}selected{% endif %}>Medicine Staff</option>
+                                    <option value="Security staff" {% if form_data.OCCUPATION_TYPE == 'Security staff' %}selected{% endif %}>Security Staff</option>
+                                    <option value="Cooking staff" {% if form_data.OCCUPATION_TYPE == 'Cooking staff' %}selected{% endif %}>Cooking Staff</option>
+                                    <option value="Cleaning staff" {% if form_data.OCCUPATION_TYPE == 'Cleaning staff' %}selected{% endif %}>Cleaning Staff</option>
+                                    <option value="Private service staff" {% if form_data.OCCUPATION_TYPE == 'Private service staff' %}selected{% endif %}>Private Service Staff</option>
+                                    <option value="Low-skill Laborers" {% if form_data.OCCUPATION_TYPE == 'Low-skill Laborers' %}selected{% endif %}>Low-skill Laborers</option>
+                                    <option value="Waiters/barmen staff" {% if form_data.OCCUPATION_TYPE == 'Waiters/barmen staff' %}selected{% endif %}>Waiters/Barmen Staff</option>
+                                    <option value="Secretaries" {% if form_data.OCCUPATION_TYPE == 'Secretaries' %}selected{% endif %}>Secretaries</option>
+                                    <option value="HR staff" {% if form_data.OCCUPATION_TYPE == 'HR staff' %}selected{% endif %}>HR Staff</option>
+                                    <option value="IT staff" {% if form_data.OCCUPATION_TYPE == 'IT staff' %}selected{% endif %}>IT Staff</option>
+                                    <option value="Realty agents" {% if form_data.OCCUPATION_TYPE == 'Realty agents' %}selected{% endif %}>Realty Agents</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Contact & Assets -->
+                        <h5 class="text-primary border-bottom pb-2 mb-3"><i class="fa-solid fa-house-chimney-user me-2"></i> Contact & Asset Info</h5>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label for="FLAG_OWN_CAR" class="form-label">Owns Car</label>
+                                <select class="form-select" id="FLAG_OWN_CAR" name="FLAG_OWN_CAR" required>
+                                    <option value="N" {% if form_data.FLAG_OWN_CAR == 'N' %}selected{% endif %}>No</option>
+                                    <option value="Y" {% if form_data.FLAG_OWN_CAR == 'Y' %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="FLAG_OWN_REALTY" class="form-label">Owns Property</label>
+                                <select class="form-select" id="FLAG_OWN_REALTY" name="FLAG_OWN_REALTY" required>
+                                    <option value="Y" {% if form_data.FLAG_OWN_REALTY == 'Y' %}selected{% endif %}>Yes</option>
+                                    <option value="N" {% if form_data.FLAG_OWN_REALTY == 'N' %}selected{% endif %}>No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FLAG_WORK_PHONE" class="form-label">Work Phone</label>
+                                <select class="form-select" id="FLAG_WORK_PHONE" name="FLAG_WORK_PHONE" required>
+                                    <option value="0" {% if form_data.FLAG_WORK_PHONE == '0' %}selected{% endif %}>No</option>
+                                    <option value="1" {% if form_data.FLAG_WORK_PHONE == '1' %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FLAG_PHONE" class="form-label">Phone</label>
+                                <select class="form-select" id="FLAG_PHONE" name="FLAG_PHONE" required>
+                                    <option value="0" {% if form_data.FLAG_PHONE == '0' %}selected{% endif %}>No</option>
+                                    <option value="1" {% if form_data.FLAG_PHONE == '1' %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="FLAG_EMAIL" class="form-label">Email</label>
+                                <select class="form-select" id="FLAG_EMAIL" name="FLAG_EMAIL" required>
+                                    <option value="0" {% if form_data.FLAG_EMAIL == '0' %}selected{% endif %}>No</option>
+                                    <option value="1" {% if form_data.FLAG_EMAIL == '1' %}selected{% endif %}>Yes</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fa-solid fa-magnifying-glass-chart me-2"></i> Predict Card Approval
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Result Column -->
+        <div class="col-lg-4">
+            <div class="card custom-card sticky-top" style="top: 90px; z-index: 10;">
+                <div class="card-header card-header-gradient">
+                    <h5 class="mb-0"><i class="fa-solid fa-square-poll-vertical me-2"></i> Evaluation Result</h5>
+                </div>
+                <div class="card-body p-4 text-center">
+                    {% if prediction is not none %}
+                        <div class="animate-fade-in-up">
+                            {% if prediction == 0 %}
+                                <div class="result-approved p-4 rounded mb-4 shadow-sm text-center">
+                                    <i class="fa-solid fa-circle-check fs-1 mb-2"></i>
+                                    <h3 class="fw-bold mb-1">Approved</h3>
+                                    <p class="mb-0 small">Applicant classified as Low Risk</p>
+                                </div>
+                            {% else %}
+                                <div class="result-rejected p-4 rounded mb-4 shadow-sm text-center">
+                                    <i class="fa-solid fa-circle-xmark fs-1 mb-2"></i>
+                                    <h3 class="fw-bold mb-1">Rejected</h3>
+                                    <p class="mb-0 small">Applicant classified as High Risk</p>
+                                </div>
+                            {% endif %}
+
+                            <!-- Confidence Score Progress Bar -->
+                            <div class="mt-4 text-start">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="fw-semibold">Prediction Confidence:</span>
+                                    <span class="fw-bold">{{ "%.2f"|format(confidence * 100) }}%</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar {% if prediction == 0 %}bg-success{% else %}bg-danger{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ confidence * 100 }}%" 
+                                         aria-valuenow="{{ confidence * 100 }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <p class="text-muted small mt-2 text-center">
+                                    Based on decision thresholds of the selected best classifier ({{ model_name }}).
+                                </p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-muted py-5 text-center">
+                            <i class="fa-solid fa-receipt fs-1 mb-3 text-secondary" style="opacity: 0.5;"></i>
+                            <p class="lead mb-0">Awaiting Input</p>
+                            <p class="small text-muted">Fill out the applicant details form on the left and click predict to see results here.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleEmployment(val) {
+    var div = document.getElementById("years-employed-div");
+    var input = document.getElementById("Years_Employed");
+    if (val === "1") {
+        div.style.display = "none";
+        input.value = "0";
+    } else {
+        div.style.display = "block";
+        if (input.value === "0") {
+            input.value = "5";
+        }
+    }
+}
+// Run toggle on page load to match current state
+document.addEventListener("DOMContentLoaded", function() {
+    toggleEmployment(document.getElementById("Is_Unemployed").value);
+});
+</script>
+{% endblock %}

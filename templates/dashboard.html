@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Credit Card Approval Prediction - Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 text-center animate-fade-in-up">
+            <h1 class="fw-bold"><i class="fa-solid fa-chart-pie text-primary me-2"></i> Exploratory Data Analysis Dashboard</h1>
+            <p class="lead text-muted">Insights and visualizations extracted from preprocessing the Credit Card Approval datasets.</p>
+        </div>
+    </div>
+
+    <!-- EDA Visualizations Grid -->
+    <div class="row g-4">
+        <!-- Plot 1: Target distribution -->
+        <div class="col-lg-6">
+            <div class="card custom-card h-100">
+                <div class="card-header bg-white border-bottom fw-bold text-dark py-3">
+                    <i class="fa-solid fa-chart-column me-2 text-primary"></i> Target Label Distribution (Good vs. Bad Clients)
+                </div>
+                <div class="card-body text-center p-4">
+                    <img src="{{ url_for('static', filename='images/eda_target.png') }}" class="img-fluid dashboard-plot mb-3" alt="Class Distribution" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Run+train_model.py+first';">
+                    <p class="text-start text-muted small mt-2">
+                        <strong>Insight:</strong> This chart illustrates the label distribution. "Good" represents approved customers who have no payments overdue by 30+ days. "Bad" represents customers who defaults or have past due payments (30+ days past due). Since this class is highly imbalanced, class weighting/balancing is applied during model training.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plot 2: Income Distribution -->
+        <div class="col-lg-6">
+            <div class="card custom-card h-100">
+                <div class="card-header bg-white border-bottom fw-bold text-dark py-3">
+                    <i class="fa-solid fa-wallet me-2 text-success"></i> Income Distribution by Approval Status
+                </div>
+                <div class="card-body text-center p-4">
+                    <img src="{{ url_for('static', filename='images/eda_income.png') }}" class="img-fluid dashboard-plot mb-3" alt="Income Distribution" onerror="this.onerror=null; this.src='https://placehold.co/600x400?text=Run+train_model.py+first';">
+                    <p class="text-start text-muted small mt-2">
+                        <strong>Insight:</strong> Compares the annual income distributions of approved (Good) versus rejected (Bad) applicants. Note how outliers (extremely high-income earners) are handled, and observe the density distribution around typical middle-class incomes.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plot 3: Correlation Heatmap -->
+        <div class="col-12">
+            <div class="card custom-card">
+                <div class="card-header bg-white border-bottom fw-bold text-dark py-3">
+                    <i class="fa-solid fa-table-cells me-2 text-danger"></i> Feature Correlation Matrix
+                </div>
+                <div class="card-body text-center p-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <img src="{{ url_for('static', filename='images/eda_correlation.png') }}" class="img-fluid dashboard-plot" alt="Correlation Heatmap" onerror="this.onerror=null; this.src='https://placehold.co/800x400?text=Run+train_model.py+first';">
+                        </div>
+                        <div class="col-lg-4 text-start mt-3 mt-lg-0">
+                            <h5 class="fw-bold">Key Correlation Insights</h5>
+                            <p class="text-muted small">
+                                This correlation matrix displays Pearson correlation coefficients between numeric indicators:
+                            </p>
+                            <ul class="text-muted small ps-3">
+                                <li class="mb-2"><strong>Age & Years Employed:</strong> Strong positive correlation, indicating older applicants generally have longer employment histories.</li>
+                                <li class="mb-2"><strong>Children & Family Size:</strong> Highly correlated (close to 1.0), as expected, since children are part of the household count.</li>
+                                <li class="mb-2"><strong>Income & Credit Outcome:</strong> Low direct linear correlation, indicating approval is determined by complex multi-feature interactions rather than income alone.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

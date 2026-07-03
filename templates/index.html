@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}SmartCardPredict - Credit Card Approval Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center animate-fade-in-up">
+    <div class="container">
+        <h1 class="hero-title mb-3">SmartCard Predictor</h1>
+        <p class="lead mb-4 fs-4 text-secondary-emphasis" style="color: #cbd5e1 !important;">
+            A Machine Learning system for evaluating credit card approval risk using demographic and repayment history.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg px-4 shadow">
+                <i class="fa-solid fa-square-poll-vertical me-2"></i> Prediction Tool
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+                <i class="fa-solid fa-chart-line me-2"></i> View EDA Insights
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Grid Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Card 1 -->
+        <div class="col-md-4">
+            <div class="card custom-card h-100 p-4 border-top border-5 border-primary">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fa-solid fa-database text-primary fs-4"></i>
+                    </div>
+                    <h5 class="card-title mb-0 fw-bold">Dual Datasets</h5>
+                </div>
+                <p class="card-text text-muted">
+                    Merges demographics (`application_record.csv`) with monthly payment tracking (`credit_record.csv`) using individual client IDs to construct a predictive model.
+                </p>
+            </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="col-md-4">
+            <div class="card custom-card h-100 p-4 border-top border-5 border-info">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fa-solid fa-gears text-info fs-4"></i>
+                    </div>
+                    <h5 class="card-title mb-0 fw-bold">Preprocessing Pipeline</h5>
+                </div>
+                <p class="card-text text-muted">
+                    Handles extreme class imbalance, missing values, converts raw days features into years, and employs standard scaling and one-hot encoding dynamically.
+                </p>
+            </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="col-md-4">
+            <div class="card custom-card h-100 p-4 border-top border-5 border-success">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="fa-solid fa-robot text-success fs-4"></i>
+                    </div>
+                    <h5 class="card-title mb-0 fw-bold">Model Comparison</h5>
+                </div>
+                <p class="card-text text-muted">
+                    Trains and compares Logistic Regression, Decision Tree, Random Forest, and XGBoost, automatically selecting the model with the highest F1-Score.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard / Comparison Section -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card custom-card mb-5">
+                <div class="card-header card-header-gradient">
+                    <i class="fa-solid fa-trophy me-2"></i> Model Performance Leaderboard
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">
+                        Below are the evaluation metrics for the four classifiers trained on this dataset. The best model is automatically serialized and loaded in the web application for predictions.
+                    </p>
+                    
+                    {% if metrics %}
+                    <div class="alert alert-success d-flex align-items-center mb-4 shadow-sm" role="alert">
+                        <i class="fa-solid fa-circle-check fs-4 me-3"></i>
+                        <div>
+                            <strong>Active Model:</strong> The system has selected <strong>{{ metrics.best_model_name }}</strong> as the best performing model based on its F1-Score.
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Model Name</th>
+                                    <th class="text-center">Accuracy</th>
+                                    <th class="text-center">Precision</th>
+                                    <th class="text-center">Recall</th>
+                                    <th class="text-center font-weight-bold text-primary">F1-Score</th>
+                                    <th class="text-center">ROC-AUC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for model_name, score in metrics.models.items() %}
+                                <tr {% if model_name == metrics.best_model_name %}class="table-primary fw-semibold"{% endif %}>
+                                    <td>
+                                        {% if model_name == metrics.best_model_name %}
+                                        <i class="fa-solid fa-star text-warning me-1"></i>
+                                        {% endif %}
+                                        {{ model_name }}
+                                    </td>
+                                    <td class="text-center">{{ "%.2f"|format(score.accuracy * 100) }}%</td>
+                                    <td class="text-center">{{ "%.2f"|format(score.precision * 100) }}%</td>
+                                    <td class="text-center">{{ "%.2f"|format(score.recall * 100) }}%</td>
+                                    <td class="text-center text-primary fw-bold">{{ "%.2f"|format(score.f1 * 100) }}%</td>
+                                    <td class="text-center">{{ "%.2f"|format(score.auc * 100) }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation fs-4 me-3"></i>
+                        <div>
+                            <strong>No metrics available!</strong> Please run the model training script (`train_model.py`) to generate the best model and populate the comparison table.
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
